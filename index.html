@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Utexo Content Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Community leaderboard for the Utexo content program: epoch points, weekly points, content and tasks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--surface:#fff;--ink:#0e1a2e;--muted:#5b6678;--line:#d6dce6;--brand:#f7931a;--r:#e5484d;--g:#2f9e6b;--b:#3e63dd;
+--font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1120;--surface:#121b2e;--ink:#e9eef7;--muted:#97a3b8;--line:#243049;--brand:#ffa23a;--r:#ff6b70;--g:#4cc38a;--b:#7a97ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px 56px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:18px 0;border-bottom:2px solid var(--ink)}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;margin-right:auto;text-decoration:none}
+.logo i{display:inline-block;width:12px;height:12px;background:var(--brand);margin-right:8px;transform:rotate(45deg)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:6px 12px;text-decoration:none;color:var(--muted);font-weight:600;border-radius:6px}
+nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,tr:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+h1{font-size:clamp(32px,7vw,60px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:30px 0 10px;max-width:15ch}
+h2{font-size:22px;letter-spacing:-.02em;margin:34px 0 4px}
+.sub,.hint,.muted{color:var(--muted)}
+.sub{max-width:58ch;margin:0 0 22px}.hint{font-size:14px;margin:0 0 12px}.muted{font-size:14px}
+.stats{display:flex;flex-wrap:wrap;border:2px solid var(--ink);background:var(--surface)}
+.stat{flex:1 1 150px;padding:14px 16px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.stat span{color:var(--muted);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font:inherit;font-weight:600;font-size:14px;padding:5px 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.map{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;min-height:120px}.row.top{min-height:190px}
+.tile{flex:1 1 0;min-width:84px;padding:10px 12px;border:0;border-left:6px solid var(--cat);background:color-mix(in srgb,var(--cat) 16%,var(--surface));color:var(--ink);text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tile[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:-3px}
+.tile b{font-size:22px;line-height:1.1;font-weight:800}
+.tile small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.avw{position:relative;width:34px;height:34px;flex:none;display:inline-block}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.avw img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pn{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.detail{margin-top:14px;border:2px solid var(--ink);background:var(--surface);padding:16px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.detail h3{margin:0 0 8px;font-size:18px}
+.br{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.br em{font-style:normal;flex:0 0 68px;color:var(--muted)}
+.br div{flex:1;display:flex;align-items:center;gap:8px}
+.br i{display:block;height:12px;background:var(--cat,var(--brand));min-width:2px}
+.br s{text-decoration:none;font-weight:600;margin-left:auto}
+.tw{overflow-x:auto;border:2px solid var(--ink);background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr[aria-selected="true"]{background:color-mix(in srgb,var(--brand) 14%,var(--surface))}
+.card{border:2px solid var(--ink);background:var(--surface);padding:14px}
+.task{display:flex;gap:14px;align-items:center;padding:14px 16px;border:2px solid var(--ink);background:var(--surface);margin-bottom:8px;flex-wrap:wrap}
+.task b{flex:1 1 220px}
+.pill{padding:3px 10px;border-radius:99px;background:var(--brand);color:#111;font-weight:800;font-size:14px}
+.prog{flex:1 1 160px;height:10px;background:var(--line)}.prog i{display:block;height:100%;background:var(--g)}
+footer{margin-top:44px;color:var(--muted);font-size:13px}
+@media (max-width:640px){.row{flex-wrap:wrap}.row .tile{flex:1 1 40%}.stat{border-right:0;border-bottom:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p class="sub" style="margin-top:40px">Loading…</p></div></div>
+<script>
+const DATA_URL="data.json"; /* the file the admin page publishes */
+const CATS={posts:["Posts","var(--r)"],articles:["Articles","var(--b)"],spaces:["Spaces","var(--g)"],tasks:["Tasks","var(--brand)"]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+let S={epoch:{name:"Epoch 1",start:"",ends:""},members:[],content:[],ledger:[],tasks:[],rules:[]},ready=false,failed=false,metric="total",sel=null;
+const VIEWS=["overview","leaderboard","tasks","rules"];
+const route=()=>{const r=location.hash.slice(1);return VIEWS.includes(r)?r:"overview"};
+const today=()=>new Date().toISOString().slice(0,10);
+
+function calc(){
+  const st=new Date(S.epoch.start||today()).getTime(),wi=d=>Math.min(3,Math.max(0,Math.floor((new Date(d).getTime()-st)/6048e5)||0));
+  return S.members.map(m=>{const pts={posts:0,articles:0,spaces:0,tasks:0},wk=[0,0,0,0];
+    S.ledger.forEach(l=>{if(l.h!==m.h)return;pts[l.cat]=(pts[l.cat]||0)+l.pts;wk[wi(l.date)]+=l.pts});
+    return{...m,pts,wk,total:Object.values(pts).reduce((a,b)=>a+b,0),td:S.ledger.filter(l=>l.h===m.h&&l.taskId).length,items:S.content.filter(c=>c.h===m.h&&c.status==="awarded").length}});
+}
+const ranked=()=>calc().sort((a,b)=>b.total-a.total);
+const nowWk=()=>Math.min(3,Math.max(0,Math.floor((Date.now()-new Date(S.epoch.start||today()).getTime())/6048e5)||0));
+const dom=m=>Object.keys(m.pts).sort((a,b)=>m.pts[b]-m.pts[a])[0];
+const hue=m=>{let n=0;for(const c of m.h)n=(n*31+c.charCodeAt(0))%360;return n};
+const av=m=>`<span class="avw"><span class="av" style="background:hsl(${hue(m)} 45% 38%)" aria-hidden="true">${esc((m.n||m.h).split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span><img alt="" loading="lazy" src="${m.av?esc(m.av):"https://unavatar.io/twitter/"+encodeURIComponent(m.h)}" onerror="this.remove()"></span>`;
+
+function detail(){
+  const m=calc().find(x=>x.h===sel);
+  if(!m)return `<p class="hint" style="margin-top:12px">Select a block or a row to see where a member’s points came from.</p>`;
+  const mx=Math.max(1,...m.wk),T=Math.max(1,m.total);
+  return `<div class="detail"><div><h3>${esc(m.n||m.h)} <a href="https://x.com/${esc(m.h)}" rel="noopener" target="_blank">@${esc(m.h)}</a></h3><p class="hint">${m.total} points this epoch from ${m.items} counted items and ${m.td} tasks.</p>${Object.keys(CATS).map(k=>`<div class="br" style="--cat:${CATS[k][1]}"><em>${CATS[k][0]}</em><div><i style="width:${Math.max(0,m.pts[k])/T*100}%"></i><s>${m.pts[k]}</s></div></div>`).join("")}</div><div><h3>Week by week</h3>${m.wk.map((v,i)=>`<div class="br"><em>Week ${i+1}</em><div><i style="width:${Math.max(0,v)/mx*100}%"></i><s>${v}</s></div></div>`).join("")}</div></div>`;
+}
+function mapHtml(){
+  const v=m=>Math.max(0,metric==="total"?m.total:m.pts[metric]),r=ranked().filter(m=>v(m)>0);
+  if(!r.length)return `<div class="card muted">No points awarded yet.</div>`;
+  const tile=m=>`<button class="tile" data-act="sel" data-h="${esc(m.h)}" aria-pressed="${sel===m.h}" style="flex-grow:${v(m)};--cat:${CATS[metric==="total"?dom(m):metric][1]}">${av(m)}<span><b>${v(m)}</b><small>@${esc(m.h)}</small><small>${metric==="total"?"Mostly "+CATS[dom(m)][0].toLowerCase():CATS[metric][0]}</small></span></button>`;
+  return `<div class="map"><div class="row top">${r.slice(0,3).map(tile).join("")}</div>${r.length>3?`<div class="row">${r.slice(3).map(tile).join("")}</div>`:""}</div>`;
+}
+const VW={
+overview(){
+  const all=calc(),tot=all.reduce((a,m)=>a+m.total,0),td=all.reduce((a,m)=>a+m.td,0),n=S.content.filter(c=>c.status==="awarded").length;
+  const chips=["total",...Object.keys(CATS)].map(k=>`<button class="chip" data-act="metric" data-k="${k}" aria-pressed="${metric===k}">${k==="total"?"All points":`<span class="dot" style="background:${CATS[k][1]}"></span>${CATS[k][0]}`}</button>`).join("");
+  return `<h1>Who is shaping the Utexo conversation</h1><p class="sub">Points from posts, articles, Spaces and tasks by tracked members. ${esc(S.epoch.name)}${S.epoch.ends?" ends "+esc(S.epoch.ends):""}.</p>
+  <div class="stats"><div class="stat"><b>${tot.toLocaleString()}</b><span>Epoch points</span></div><div class="stat"><b>${all.length}</b><span>Members tracked</span></div><div class="stat"><b>${n}</b><span>Items counted</span></div><div class="stat"><b>${td}</b><span>Tasks completed</span></div></div>
+  <h2>Points map</h2><p class="hint">Block area follows points, roughly. Colour shows the biggest source.</p><div class="ctl" role="group" aria-label="Points source">${chips}</div>${mapHtml()}${detail()}`;
+},
+leaderboard(){
+  const r=ranked().map((m,i)=>`<tr tabindex="0" data-act="sel" data-h="${esc(m.h)}" aria-selected="${sel===m.h}"><td><b>${i+1}</b></td><td><div class="pn">${av(m)}<span>${esc(m.n||m.h)} <small class="muted">@${esc(m.h)}</small></span></div></td><td>${m.items}</td><td>${m.td}</td><td>${m.wk[nowWk()]}</td><td><b>${m.total}</b></td></tr>`).join("");
+  return `<h1>Leaderboard</h1><p class="sub">Select a row to see where the points came from.</p><div class="tw"><table><thead><tr><th>#</th><th>Member</th><th>Content</th><th>Tasks done</th><th>This week</th><th>This epoch</th></tr></thead><tbody>${r||'<tr><td colspan="6" class="muted">No members yet.</td></tr>'}</tbody></table></div>${detail()}`;
+},
+tasks(){
+  return `<h1>Tasks</h1><p class="sub">Complete a task to earn its points on top of your content points.</p>`+(S.tasks.map(k=>{const d=new Set(S.ledger.filter(l=>l.taskId===k.id).map(l=>l.h)).size,of=Math.max(1,S.members.length);return `<div class="task"><b>${esc(k.t)}</b><span class="pill">+${k.p}</span><div class="prog" role="img" aria-label="${d} of ${of} done"><i style="width:${d/of*100}%"></i></div><span>${d}/${of} done</span></div>`}).join("")||'<div class="card muted">No tasks yet.</div>');
+},
+rules(){return `<h1>Rules</h1>`+(S.rules.map(t=>`<p style="max-width:62ch">${esc(t)}</p>`).join("")||'<p class="muted">No rules published yet.</p>')}
+};
+function render(){
+  const v=route();
+  $("#app").innerHTML=`<div class="wrap"><header><a class="logo" href="#overview"><i></i>Utexo Content Board</a><nav aria-label="Sections">${VIEWS.map(k=>`<a href="#${k}"${v===k?' aria-current="page"':""}>${k[0].toUpperCase()+k.slice(1)}</a>`).join("")}</nav></header><main>${failed?`<p class="card muted" style="margin-top:24px">${location.protocol==="file:"?"This page cannot read data.json when opened straight from a folder. Deploy it (for example on Vercel) or add ?demo to the address to preview with sample data.":"The leaderboard data could not be loaded. Make sure data.json sits next to index.html, then refresh."}</p>`:""}${VW[v]()}</main><footer>Points are awarded by hand after review.</footer></div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||e.target.closest("a"))return;
+  if(b.dataset.act==="metric")metric=b.dataset.k;else sel=sel===b.dataset.h?null:b.dataset.h;render()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-act]")){sel=sel===e.target.dataset.h?null:e.target.dataset.h;render()}});
+addEventListener("hashchange",render);
+function demoData(){const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),k=["one","two","three","four","five","six"];
+  const members=k.map((x,i)=>({h:"member_"+x,n:"Member "+x[0].toUpperCase()+x.slice(1)})),ledger=[],content=[];let id=0;
+  members.forEach((m,i)=>[["posts",10],["posts",10],["articles",50],["spaces",100],["tasks",50]].forEach(([cat,p,],j)=>{if(i>1&&(i+j)%3===2)return;
+    ledger.push({id:"d"+id++,h:m.h,cat,pts:p*(i<2?2:1),date:d((i*3+j*4)%20),note:"",...(cat==="tasks"?{taskId:"t1"}:{})});
+    if(cat!=="tasks")content.push({id:"c"+id,h:m.h,status:"awarded"})}));
+  return{epoch:{name:"Epoch 1 (demo)",start:d(21),ends:""},members,content,ledger,tasks:[{id:"t1",t:"Explain RGB on Bitcoin in a thread",p:50}],rules:["Demo data. Remove ?demo from the address to see your real board."]}}
+if(new URLSearchParams(location.search).has("demo")){S={...S,...demoData()};ready=true;render()}else
+fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S={...S,...d};ready=true;render()}).catch(()=>{failed=true;render()});
+</script>
+</body>
+</html>

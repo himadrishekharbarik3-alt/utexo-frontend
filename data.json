@@ -1,0 +1,14 @@
+{
+ "epoch": {"name": "Epoch 1", "start": "2026-12-17", "ends": ""},
+ "members": [],
+ "content": [],
+ "ledger": [],
+ "tasks": [],
+ "rules": [
+  "A post counts when it comes from a tracked account and mentions Utexo, or mentions RGB together with Bitcoin.",
+  "Points are awarded by hand after review. Posts, articles and Spaces have their own point values.",
+  "Retweets and duplicate posts earn nothing.",
+  "Weekly points follow the epoch calendar. Epoch points add up across the whole epoch.",
+  "The team reserves the right of final interpretation."
+ ]
+}
